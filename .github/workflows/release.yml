@@ -186,7 +186,7 @@ jobs:
           set -euo pipefail
           gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "JieTune-App $TAG" \
-            --notes "洁律 Android 管理端。Android 12+ 使用 JieTune.apk，Android 8–11 使用 JieTune-legacy.apk。" \
+            --notes-file RELEASE_NOTES.md \
             dist/JieTune.apk dist/JieTune-legacy.apk dist/manifest.json
 
       - name: Trigger JieTune module release (best effort)

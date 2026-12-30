@@ -296,6 +296,27 @@ private fun StatusSection(state: FfState) {
                 }
             }
         }
+        val s = state.st
+        if (err == null && s["policy_ok"] == "1") {
+            SectionTitle("FreqMind · 本机学习")
+            Card(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
+                val status = when {
+                    !alive || eff != "ai" -> "等待智能模式生效"
+                    s["ai_train"] == "0" -> "已暂停训练"
+                    s["ai_game_paused"] == "1" -> "游戏期间已暂停"
+                    else -> s.learningReason() ?: "已启用在线学习"
+                }
+                Text(text = status, style = ts.headlineS, color = c.labelPrimary)
+                val rows = listOf(
+                    "累计权重更新" to "${s["adam_t"] ?: "—"} 次",
+                    "近期经验" to "${s["replay"]} / ${s["replay_capacity"]}"
+                ) + s.learningRows()
+                rows.forEach { (label, value) ->
+                    Spacer(Modifier.height(6.dp))
+                    Text(text = "$label  $value", style = ts.bodyS, color = c.labelSecondary)
+                }
+            }
+        }
     }
 }
 

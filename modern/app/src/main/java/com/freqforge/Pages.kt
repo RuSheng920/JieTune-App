@@ -82,6 +82,7 @@ internal fun FfState.training(): String = when {
     st["alive"] != "1" || st["enabled"] != "1" -> "等待开启调度"
     st["ai_pause_on_game"] == "1" && st["ai_game_paused"] == "1" -> "游戏期间已自动暂停训练"
     st["effective"] != "ai" -> "等待智能模式生效"
+    st.learningReason() != null -> st.learningReason().orEmpty()
     (st["replay"]?.toIntOrNull() ?: 0) < (st["batch"]?.toIntOrNull() ?: 8) ->
         "采集样本中 · 满 ${st["batch"]} 条后更新权重"
     st["learn_every"] != null -> "正在训练 · 每新增 ${st["learn_every"]} 条样本更新一次"
@@ -286,8 +287,11 @@ internal fun Schedule(state: FfState, colors: CouiPageColors) {
                     Text(Modifier.weight(1f), textAlign = TextAlign.End, text = "权重更新  ${s["adam_t"] ?: "—"} 次", kind = Kind.ItemTitle, color = colors.accent)
                 }
                 Meter((s["replay"]?.toFloatOrNull() ?: 0f) / (s["replay_capacity"]?.toFloatOrNull() ?: 64f), colors)
-                Text(text = "样本池  ${s["replay"]} / ${s["replay_capacity"]}  ·  每批 ${s["batch"]} 条",
+                Text(text = "近期经验  ${s["replay"]} / ${s["replay_capacity"]}  ·  每批 ${s["batch"]} 条",
                     kind = Kind.ItemSummary, color = colors.summary)
+                s.learningRows().forEach { (label, value) ->
+                    Text(text = "$label  $value", kind = Kind.ItemSummary, color = colors.summary)
+                }
                 if (s["steps"] != "0") Text(text = "上次决策  CPU ${s["prev_cpu"]}%   GPU ${s["prev_gpu"]}%",
                     kind = Kind.ItemSummary, color = colors.summary)
             }

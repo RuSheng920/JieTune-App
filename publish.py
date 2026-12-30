@@ -3,7 +3,6 @@ from pathlib import Path
 import hashlib, json, os, re, subprocess, sys, zipfile
 
 NAME = "JieTune-App"
-NOTES = "洁律 Android 管理端。Android 12+ 使用 JieTune.apk，Android 8–11 使用 JieTune-legacy.apk。"
 root = Path(__file__).resolve().parent
 os.chdir(root)
 repo = "RuSheng920/" + NAME
@@ -33,7 +32,7 @@ commit = output("git","rev-parse","HEAD")
 if output("git","status","--porcelain") or output("gh","api","repos/"+repo+"/commits/main","--jq",".sha") != commit:
     sys.exit("Commit changes and push main before publishing")
 subprocess.run(["gh","release","create",tag,"-R",repo,"--target",commit,"--title",NAME+" "+tag,
-                "--notes", NOTES, *map(str,files),str(manifest)],check=True)
+                "--notes-file", "RELEASE_NOTES.md", *map(str,files),str(manifest)],check=True)
 # The module owns release numbering and deduplication.
 if "--bootstrap" not in sys.argv:
     trigger = subprocess.run(["gh","workflow","run","release.yml","-R","RuSheng920/JieTune","--ref","main"])

@@ -42,8 +42,8 @@ data class ModelInfo(val version: String, val integrity: String, val rows: List<
                     add("分路预训练" to "CPU / GPU 各更新 ${params.getInt("updates_per_axis")} 次")
                 }
                 add("离线训练" to "${training.getInt("steps")} 步")
-                add("在线学习率" to java.math.BigDecimal(runtime.getString("device_lr")).stripTrailingZeros().toPlainString())
-                add("探索率" to "${runtime.getDouble("device_eps") * 100}%")
+                add("基准学习率" to java.math.BigDecimal(runtime.getString("device_lr")).stripTrailingZeros().toPlainString())
+                add("基准探索率" to "${runtime.getDouble("device_eps") * 100}%")
                 add("更新间隔" to "每 ${runtime.getInt("device_learn_every")} 条训练样本")
                 add("温控阈值" to "${safety.getInt("temp_soft")}°C 限制 · ${safety.getInt("temp_hard")}°C 最低档")
             }
@@ -77,7 +77,7 @@ internal fun ModelPanel(state: FfState, colors: CouiPageColors, training: () -> 
                 .background(colors.accent.copy(alpha = .08f), RoundedCornerShape(16.dp)).padding(12.dp, 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("决策次数" to s["steps"], "权重更新" to s["adam_t"],
-                    "样本池" to "${s["replay"] ?: "—"}/${s["replay_capacity"] ?: "—"}").forEach { (label, value) ->
+                    "近期经验" to "${s["replay"] ?: "—"}/${s["replay_capacity"] ?: "—"}").forEach { (label, value) ->
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(text = label, kind = Kind.ItemSummary, color = colors.summary)
                         Text(text = value ?: "—", kind = Kind.TopBar, color = colors.title)
@@ -92,7 +92,7 @@ internal fun ModelPanel(state: FfState, colors: CouiPageColors, training: () -> 
             Item(title = { Text(text = if (expanded) "收起模型详情" else "查看模型详情", kind = Kind.ItemTitle) },
                 trailing = { Text(text = if (expanded) "收起" else "D3QN  ›", kind = Kind.ItemSummary, color = colors.accent) },
                 onClick = { expanded = !expanded })
-            if (expanded) model.rows.forEach { (label, value) -> DataRow(label, value, colors) }
+            if (expanded) (s.learningRows() + model.rows).forEach { (label, value) -> DataRow(label, value, colors) }
         }
     }
 }
