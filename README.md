@@ -109,8 +109,11 @@ flowchart LR
 
 ### 正式发布（维护者）
 
-1. 修改 `VERSION` 并递增 `BUILD`，提交并推送 `main`。
-2. 在已登录 GitHub CLI 的**签名机**（持有维护机原签名环境）执行：
+只维护 `main` 分支，日常提交直接推送到 `main` 即可。修改 `VERSION` 并递增 `BUILD` 后提交并推送 `main`，`.github/workflows/release.yml` 会自动安装 Android SDK、使用仓库 Secrets 中的原维护机签名构建 modern 与 legacy 两版 Release APK，校验证书 SHA-256、`versionCode` 与 `versionName`，并创建正式 Release 上传 `JieTune.apk`、`JieTune-legacy.apk` 和 `manifest.json`。若 `v<VERSION>` Release 已存在则幂等跳过；也可在 GitHub Actions 页面手动运行 `Release JieTune-App`。
+
+模型与 App 新版本发布完成后，[JieTune 模块](https://github.com/RuSheng920/JieTune) 会自动打包并同时提供正式版与 Log 采集版模块包。
+
+本地签名机备用方式（已登录 GitHub CLI 的维护机）：
 
    ```powershell
    python publish.py --publish

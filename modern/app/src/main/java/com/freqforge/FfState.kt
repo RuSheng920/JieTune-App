@@ -136,6 +136,29 @@ class FfState(private val scope: CoroutineScope, private val toast: (String) -> 
     var loadingLog by mutableStateOf(false)
         private set
 
+    val debugSupported get() = st["debug_enabled"] == "0" || st["debug_enabled"] == "1"
+    var debugText by mutableStateOf("")
+        private set
+    var loadingDebug by mutableStateOf(false)
+        private set
+
+    fun setDebug(on: Boolean) {
+        if (!debugSupported) return
+        update("$bin debug " + if (on) "on" else "off") { st["debug_enabled"] == flag(on) }
+    }
+
+    fun loadDebug() {
+        if (!debugSupported || loadingDebug) return
+        loadingDebug = true
+        scope.launch {
+            try {
+                val result = lock.withLock { runIo("$bin debug tail 50") }
+                debugText = if (result.code == 0) result.out.ifBlank { "暂无采集数据" }
+                    else "读取失败 · " + Ff.brief(result)
+            } finally { loadingDebug = false }
+        }
+    }
+
     private fun flag(on: Boolean) = if (on) "1" else "0"
 
     fun setEnabled(on: Boolean) = update(

@@ -1,0 +1,198 @@
+name: Release JieTune-App
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'VERSION'
+      - 'BUILD'
+      - 'modern/**'
+      - 'legacy/**'
+      - 'publish.py'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jietune-app-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check whether release already exists
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(tr -d '\r\n' < VERSION)
+          build=$(tr -d '\r\n' < BUILD)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Invalid VERSION: $version"; exit 1; }
+          [[ "$build" =~ ^[0-9]+$ ]] || { echo "::error::Invalid BUILD: $build"; exit 1; }
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::Release $tag already exists; skipping build and publish"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Android SDK packages
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'platforms;android-37.1' 'build-tools;37.0.0'
+
+      - name: Configure release signing key
+        if: steps.check.outputs.exists != 'true'
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          EXPECTED_CERT_SHA256: ${{ secrets.DEBUG_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          test -n "$DEBUG_KEYSTORE_BASE64" || { echo 'Missing DEBUG_KEYSTORE_BASE64 secret' >&2; exit 1; }
+          test -n "$EXPECTED_CERT_SHA256" || { echo 'Missing DEBUG_CERT_SHA256 secret' >&2; exit 1; }
+          printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
+          chmod 600 "$RUNNER_TEMP/debug.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+          expected=$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ':\r\n ' | tr '[:upper:]' '[:lower:]')
+          keytool_out=$(keytool -list -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey 2>/dev/null)
+          actual=$(printf '%s\n' "$keytool_out" | sed -n 's/.*SHA256: //p' | sed -n '1p' | tr -d ':\r\n ' | tr '[:upper:]' '[:lower:]')
+          echo "Keystore certificate SHA-256: $actual"
+          test -n "$actual" && test "$actual" = "$expected" || { echo 'Keystore certificate mismatch' >&2; exit 1; }
+
+      - name: Set up JDK 21 for modern
+        if: steps.check.outputs.exists != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 9.7.1 for modern
+        if: steps.check.outputs.exists != 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.7.1'
+
+      - name: Build modern APK
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gradle -p modern --no-daemon --max-workers=3 :app:assembleRelease \
+            "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/debug.keystore" \
+            "-Pandroid.injected.signing.store.password=android" \
+            "-Pandroid.injected.signing.key.alias=androiddebugkey" \
+            "-Pandroid.injected.signing.key.password=android"
+          cp modern/app/build/outputs/apk/release/app-release.apk dist/JieTune.apk
+
+      - name: Set up JDK 17 for legacy
+        if: steps.check.outputs.exists != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.11.1 for legacy
+        if: steps.check.outputs.exists != 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build legacy APK
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gradle -p legacy --no-daemon --max-workers=3 :app:assembleRelease \
+            "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/debug.keystore" \
+            "-Pandroid.injected.signing.store.password=android" \
+            "-Pandroid.injected.signing.key.alias=androiddebugkey" \
+            "-Pandroid.injected.signing.key.password=android"
+          cp legacy/app/build/outputs/apk/release/app-release.apk dist/JieTune-legacy.apk
+
+      - name: Verify APK signatures and versions
+        if: steps.check.outputs.exists != 'true'
+        env:
+          EXPECTED_CERT_SHA256: ${{ secrets.DEBUG_CERT_SHA256 }}
+          VERSION_NAME: ${{ steps.check.outputs.version }}
+          BUILD_NUMBER: ${{ steps.check.outputs.build }}
+        run: |
+          set -euo pipefail
+          expected=$(printf '%s' "$EXPECTED_CERT_SHA256" | tr -d ':\r\n ' | tr '[:upper:]' '[:lower:]')
+          aapt2="$ANDROID_HOME/build-tools/37.0.0/aapt2"
+          apksigner="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          for item in "JieTune.apk:$((2 * BUILD_NUMBER + 1)):101" "JieTune-legacy.apk:$((2 * BUILD_NUMBER)):100"; do
+            apk="dist/${item%%:*}"
+            rest=${item#*:}
+            want_code=${rest%%:*}
+            prev_code=${rest#*:}
+            [ "$want_code" -gt "$prev_code" ] || { echo "versionCode $want_code must exceed $prev_code for $apk" >&2; exit 1; }
+            certs=$("$apksigner" verify --print-certs "$apk")
+            printf '%s' "$certs" | tr -d ':\r\n ' | tr '[:upper:]' '[:lower:]' | grep "$expected" >/dev/null || {
+              echo "Certificate mismatch for $apk" >&2
+              exit 1
+            }
+            badging_full=$("$aapt2" dump badging "$apk")
+            badging=${badging_full%%$'\n'*}
+            echo "$apk: $badging"
+            printf '%s' "$badging" | grep -Fq "name='com.freqforge' versionCode='$want_code' versionName='$VERSION_NAME'" || {
+              echo "Badging mismatch for $apk (expected versionCode=$want_code versionName=$VERSION_NAME)" >&2
+              exit 1
+            }
+          done
+
+      - name: Generate manifest.json
+        if: steps.check.outputs.exists != 'true'
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          names = ["JieTune.apk", "JieTune-legacy.apk"]
+          files = {
+              name: hashlib.sha256((Path("dist") / name).read_bytes()).hexdigest()
+              for name in names
+          }
+          manifest = {"version": os.environ["TAG"], "files": files}
+          Path("dist/manifest.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Create GitHub Release
+        if: steps.check.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "JieTune-App $TAG" \
+            --notes "洁律 Android 管理端。Android 12+ 使用 JieTune.apk，Android 8–11 使用 JieTune-legacy.apk。" \
+            dist/JieTune.apk dist/JieTune-legacy.apk dist/manifest.json
+
+      - name: Trigger JieTune module release (best effort)
+        if: steps.check.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run release.yml -R "$GITHUB_REPOSITORY_OWNER/JieTune" --ref main \
+            || echo "::warning::JieTune release workflow dispatch skipped; the 15-minute schedule will pick up the new APKs"

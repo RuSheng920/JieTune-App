@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -553,6 +554,41 @@ private fun LogSection(state: FfState) {
     val ts = COUITheme.textStyles
     Column {
         SectionTitle("日志")
+        if (state.debugSupported) {
+            var showDebug by remember { mutableStateOf(false) }
+            Card(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(text = "调度数据采集", style = ts.bodyM, color = c.primaryText)
+                        Text(text = "关闭后保留已采集的数据", style = ts.bodyS, color = c.labelSecondary)
+                    }
+                    Switch(checked = state.st["debug_enabled"] == "1", enabled = !state.busy,
+                        onCheckedChange = state::setDebug)
+                }
+                TextButton(text = "查看采集数据", onClick = { showDebug = true; state.loadDebug() })
+            }
+            Spacer(Modifier.height(8.dp))
+            if (showDebug) Dialog(onDismissRequest = { showDebug = false }) {
+                Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+                    color = c.backgroundWithCard) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(text = "调度数据 · 最近 50 行", style = ts.headlineS, color = c.labelPrimary)
+                        Row {
+                            TextButton(text = "关闭", onClick = { showDebug = false })
+                            TextButton(text = "刷新", onClick = state::loadDebug)
+                        }
+                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+                            item {
+                                SelectionContainer {
+                                    Text(text = if (state.loadingDebug) "正在读取…" else state.debugText,
+                                        style = ts.bodyS, fontFamily = FontFamily.Monospace, color = c.labelSecondary)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         Card(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(text = "最近 150 行", style = ts.bodyM, color = c.labelSecondary, modifier = Modifier.weight(1f))

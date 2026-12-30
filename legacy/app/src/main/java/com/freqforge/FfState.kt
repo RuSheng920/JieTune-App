@@ -108,6 +108,27 @@ class FfState(private val scope: CoroutineScope, private val toast: (String) -> 
         }
     }
 
+    val debugSupported get() = statusErr == null && (st["debug_enabled"] == "0" || st["debug_enabled"] == "1")
+    var debugText by mutableStateOf("")
+        private set
+    var loadingDebug by mutableStateOf(false)
+        private set
+
+    fun setDebug(on: Boolean) {
+        if (!debugSupported || busy) return
+        exec(Ff.q(Ff.BIN) + if (on) " debug on" else " debug off", null) { loadStatus() }
+    }
+
+    fun loadDebug() {
+        if (!debugSupported || loadingDebug) return
+        loadingDebug = true
+        bg(Ff.q(Ff.BIN) + " debug tail 50") { r ->
+            debugText = if (r.code == 0) r.out.ifBlank { "暂无采集数据" }
+                else "读取失败 · " + Ff.brief(r)
+            loadingDebug = false
+        }
+    }
+
     fun setEnabled(on: Boolean) {
         exec(
             Ff.q(Ff.BIN) + if (on) " on" else " off",

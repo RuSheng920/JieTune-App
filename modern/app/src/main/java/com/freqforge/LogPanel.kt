@@ -20,6 +20,7 @@ import com.itos.coui.layout.*
 import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
+import com.itos.coui.switch.Switch
 import com.itos.coui.text.CouiTextKind as Kind
 import com.itos.coui.text.Text
 import java.time.LocalDateTime
@@ -78,6 +79,7 @@ private val categories = listOf("全部", "调度", "模型", "异常", "系统"
 @Composable
 internal fun LogPanel(state: FfState, colors: CouiPageColors) {
     val open = remember { mutableStateOf(false) }
+    val debugOpen = remember(state.debugSupported) { mutableStateOf(false) }
     var chooseScope by remember { mutableStateOf(false) }
     var chooseRange by remember { mutableStateOf(false) }
     var range by rememberSaveable { mutableStateOf(1) }
@@ -98,6 +100,29 @@ internal fun LogPanel(state: FfState, colors: CouiPageColors) {
         Item(title = { Text(text = "查看日志", kind = Kind.ItemTitle) },
             trailing = { Text(text = ranges[range] + "  ›", kind = Kind.ItemSummary, color = colors.accent) },
             onClick = { open.value = true; state.loadLog() })
+        if (state.debugSupported) {
+            Divider()
+            Item(title = { Text(text = "调度数据采集", kind = Kind.ItemTitle) },
+                summary = { Text(text = "关闭后保留已采集的数据", kind = Kind.ItemSummary, color = colors.summary) },
+                trailing = { Switch(checked = state.st["debug_enabled"] == "1", enabled = state.ready,
+                    onCheckedChange = state::setDebug) })
+            Divider()
+            Item(title = { Text(text = "查看采集数据", kind = Kind.ItemTitle) },
+                trailing = { Text(text = "最近 50 行  ›", kind = Kind.ItemSummary, color = colors.accent) },
+                onClick = { debugOpen.value = true; state.loadDebug() })
+        }
+    }
+    if (state.debugSupported) {
+        BottomSheet(visible = debugOpen, scrollableContent = true,
+            titleContent = { Text(text = "调度数据 · 最近 50 行", kind = Kind.SheetTitle) },
+            leadingButton = CouiSheetButton(label = "关闭", onClick = { debugOpen.value = false }),
+            trailingButton = CouiSheetButton(label = "刷新", enabled = !state.loadingDebug, onClick = state::loadDebug)) {
+            SelectionContainer {
+                Text(Modifier.fillMaxWidth().padding(16.dp),
+                    text = if (state.loadingDebug) "正在读取…" else state.debugText,
+                    kind = Kind.ItemSummary, color = colors.title)
+            }
+        }
     }
     SingleChoiceDialog(visible = chooseScope, title = "后续记录范围",
         items = scopes.map { CouiSingleChoiceItem(it.first, it.second) }, selectedValue = scope,
