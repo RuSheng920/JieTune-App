@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.npz binary
+**/bin/freqmindd binary
+**/ai/policy.txt -text
