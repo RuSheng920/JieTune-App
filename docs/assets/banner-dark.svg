@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="JieTune 管理端">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D1124"/>
+      <stop offset="100%" stop-color="#12213E"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#94A3B8" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <filter id="softGlow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <clipPath id="cardClip">
+      <rect width="1200" height="320" rx="28"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cardClip)">
+    <rect width="1200" height="320" fill="url(#bgGrad)"/>
+    <rect width="1200" height="320" fill="url(#grid)"/>
+    <ellipse cx="980" cy="160" rx="290" ry="200" fill="url(#halo)"/>
+    <rect x="0" y="0" width="1200" height="5" fill="url(#accentGrad)"/>
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="27.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1.5"/>
+
+  <!-- Eyebrow tag -->
+  <rect x="64" y="52" width="258" height="28" rx="14" fill="#6366F1" fill-opacity="0.13" stroke="#6366F1" stroke-opacity="0.38"/>
+  <text x="193.0" y="70" text-anchor="middle" font-family="'JetBrains Mono', 'Consolas', monospace" font-size="12.5" font-weight="700" letter-spacing="1.4" fill="#6366F1">ANDROID APP · COM.FREQFORGE</text>
+
+  <!-- Title & subtitle -->
+  <text x="62" y="156" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="58" font-weight="800" letter-spacing="-1" fill="#F8FAFC">JieTune<tspan fill="url(#accentGrad)"> 管理端</tspan></text>
+  <text x="64" y="200" font-family="'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="20" font-weight="500" fill="#94A3B8">洁律原生 Android 控制端 · 新版 COUI 与兼容版双轨并行</text>
+
+  <rect x="64" y="234" width="165" height="34" rx="17" fill="#0B1322" fill-opacity="0.55" stroke="#FFFFFF" stroke-opacity="0.12"/><circle cx="81" cy="251" r="3.5" fill="#6366F1"/><text x="93" y="256" font-family="'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#94A3B8">Android 12+ 新版</text><rect x="241" y="234" width="179" height="34" rx="17" fill="#0B1322" fill-opacity="0.55" stroke="#FFFFFF" stroke-opacity="0.12"/><circle cx="258" cy="251" r="3.5" fill="#6366F1"/><text x="270" y="256" font-family="'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#94A3B8">Android 8–11 兼容</text><rect x="432" y="234" width="170" height="34" rx="17" fill="#0B1322" fill-opacity="0.55" stroke="#FFFFFF" stroke-opacity="0.12"/><circle cx="449" cy="251" r="3.5" fill="#6366F1"/><text x="461" y="256" font-family="'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif" font-size="13.5" font-weight="600" fill="#94A3B8">实时频率与模型面板</text>
+
+  <!-- Right illustration -->
+  <g>
+    <rect x="858" y="56" width="196" height="236" rx="32" fill="#111D32" stroke="#FFFFFF" stroke-opacity="0.08" transform="rotate(-7 956 174)"/>
+<rect x="884" y="32" width="200" height="256" rx="34" fill="#111D32" stroke="url(#accentGrad)" stroke-opacity="0.55" stroke-width="2"/>
+<rect x="956" y="44" width="56" height="6" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="900" y="62" width="168" height="86" rx="18" fill="url(#accentGrad)" fill-opacity="0.16"/>
+<rect x="900.5" y="62.5" width="167" height="85" rx="17.5" fill="none" stroke="url(#accentGrad)" stroke-opacity="0.35"/>
+<text x="914" y="88" font-family="'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#94A3B8">FreqMind · AI</text>
+<text x="914" y="124" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="800" fill="#6366F1">ai</text>
+<path d="M 962 122 L 978 114 L 992 118 L 1008 96 L 1024 102 L 1050 84" fill="none" stroke="url(#accentGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="900" y="160" width="168" height="22" rx="11" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="900" y="160" width="116" height="22" rx="11" fill="url(#accentGrad)" fill-opacity="0.45"/>
+<circle cx="1012" cy="171" r="9" fill="#111D32" stroke="#6366F1" stroke-width="3"/>
+<rect x="900" y="188" width="168" height="8" rx="4" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="912.0" y="232" width="8" height="18" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="925.5" y="222" width="8" height="28" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="939.0" y="226" width="8" height="24" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="952.5" y="214" width="8" height="36" rx="3" fill="url(#accentGrad)" fill-opacity="0.95"/>
+<rect x="966.0" y="220" width="8" height="30" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="979.5" y="206" width="8" height="44" rx="3" fill="url(#accentGrad)" fill-opacity="0.95"/>
+<rect x="993.0" y="212" width="8" height="38" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="1006.5" y="218" width="8" height="32" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="1020.0" y="208" width="8" height="42" rx="3" fill="url(#accentGrad)" fill-opacity="0.95"/>
+<rect x="1033.5" y="216" width="8" height="34" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="1047.0" y="222" width="8" height="28" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="1060.5" y="214" width="8" height="36" rx="3" fill="#94A3B8" fill-opacity="0.14"/>
+<rect x="1064" y="54" width="102" height="38" rx="19" fill="#111D32" stroke="#6366F1" stroke-opacity="0.45"/>
+<circle cx="1084" cy="73" r="5" fill="#10B981"/>
+<text x="1096" y="78" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#94A3B8">Root</text>
+<rect x="790" y="218" width="116" height="38" rx="19" fill="#111D32" stroke="#0EA5E9" stroke-opacity="0.45"/>
+<text x="848" y="242" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0EA5E9">COUI · Compose</text>
+  </g>
+</svg>
