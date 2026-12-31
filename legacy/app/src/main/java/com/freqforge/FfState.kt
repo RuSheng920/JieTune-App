@@ -163,7 +163,11 @@ class FfState(private val scope: CoroutineScope, private val toast: (String) -> 
         exec(Ff.q(Ff.BIN) + " game-del " + Ff.q(pkg), "已移除 $pkg") { loadGames() }
     }
 
-    fun cfgRaw(key: String): String = cfgMap[key]?.takeIf { it.isNotEmpty() } ?: Ff.defCfg(key)
+    fun cfgRaw(key: String): String {
+        if (key in Ff.walls || key == "THERMAL_CUSTOM" || key == "AI_TRAIN_THERMAL")
+            return st[key.lowercase()].orEmpty()
+        return cfgMap[key]?.takeIf { it.isNotEmpty() } ?: Ff.defCfg(key)
+    }
 
     fun loadApps(pm: PackageManager): List<AppEntry> {
         val list = ArrayList<AppEntry>()

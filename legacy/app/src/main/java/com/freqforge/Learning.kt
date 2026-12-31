@@ -3,7 +3,8 @@ package com.freqforge
 internal fun Map<String, String>.learningReason(): String? = when (get("train_reason")) {
     "telemetry" -> "暂停更新 · 负载或温度数据不完整"
     "context" -> "暂停更新 · 系统压力或电池保护"
-    "thermal" -> "暂停更新 · 温控保护"
+    "thermal" -> if ((get("cooldown")?.toIntOrNull() ?: 0) > 0)
+        "上次暂停 · 高温冷却中" else "上次暂停 · 达到训练温控墙"
     "app" -> "等待有效前台应用"
     "session" -> "等待同一应用的下一次采样"
     "rollback" -> "更新异常 · 已回退权重"

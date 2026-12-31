@@ -151,6 +151,8 @@ fun FreqForgeApp() {
         is UiDialog.CfgNumber -> NumberDialog(
             title = Ff.cfgLabel(d.key),
             initial = state.cfgRaw(d.key),
+            range = Ff.walls[d.key]?.let { Ff.wallRange(d.key, state.st) },
+            wall = Ff.walls[d.key],
             onConfirm = { v ->
                 state.setCfg(d.key, v)
                 dialog = null
@@ -566,6 +568,31 @@ private fun SettingsSection(state: FfState, onEdit: (String) -> Unit) {
                 )
             }
         }
+        if (state.statusErr == null && Ff.supportsThermal(state.st)) {
+            SectionTitle("温控墙 · 全局设置适用于所有受管模式")
+            val keys = listOf("THERMAL_CUSTOM", "THERMAL_SOFT_C", "THERMAL_HARD_C",
+                "THERMAL_BATTERY_C", "THERMAL_ASSIST_C", "AI_TRAIN_THERMAL", "AI_TRAIN_TEMP_C")
+            Card(modifier = Modifier.fillMaxWidth()) {
+                keys.forEachIndexed { index, key ->
+                    val raw = state.cfgRaw(key)
+                    val summary = when (key) {
+                        "THERMAL_CUSTOM" -> Ff.thermalSummary(state.st)
+                        "AI_TRAIN_THERMAL" -> "芯片达到阈值时暂停训练。关闭仍保留调频和电池保护"
+                        else -> Ff.walls.getValue(key).hint
+                    }
+                    val value = if (key in Ff.walls) "$raw°C" else if (raw == "1") "开启" else "关闭"
+                    BasicComponent(
+                        title = Ff.cfgLabel(key),
+                        summary = summary,
+                        cardListPosition = cardListPositionOf(index, keys.size),
+                        onClick = { if (!state.busy) onEdit(key) },
+                        endActions = { Text(text = value, style = ts.bodyM, color = c.primaryText) },
+                    )
+                }
+            }
+        } else if (state.statusErr == null && state.st.isNotEmpty()) {
+            SectionTitle("温控设置不可用，请更新洁律模块和 FreqMind 运行时")
+        }
     }
 }
 
@@ -690,12 +717,15 @@ private fun ChoiceDialog(
 private fun NumberDialog(
     title: String,
     initial: String,
+    range: IntRange?,
+    wall: Ff.Wall?,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val c = COUITheme.colorScheme
     val ts = COUITheme.textStyles
     var text by remember { mutableStateOf(initial) }
+    val number = text.trim().toIntOrNull()
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -704,6 +734,14 @@ private fun NumberDialog(
         ) {
             Column(Modifier.padding(24.dp)) {
                 Text(text = title, style = ts.headlineS, color = c.labelPrimary)
+                if (range != null && wall != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(text = wall.hint, style = ts.bodyS, color = c.labelSecondary)
+                    val valid = number in range
+                    Text(text = if (valid) "范围 ${range.first}–${range.last}°C，默认 ${wall.default}°C"
+                        else "数值无效，请输入 ${range.first}–${range.last}°C 的整数",
+                        style = ts.bodyS, color = if (valid) c.labelSecondary else c.primaryText)
+                }
                 Spacer(Modifier.height(16.dp))
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -712,7 +750,7 @@ private fun NumberDialog(
                 ) {
                     BasicTextField(
                         value = text,
-                        onValueChange = { s -> text = s.filter { it.isDigit() } },
+                        onValueChange = { s -> text = if (range == null) s.filter { it.isDigit() } else s },
                         singleLine = true,
                         textStyle = ts.bodyL.copy(color = c.labelPrimary),
                         cursorBrush = SolidColor(c.primary),
@@ -726,7 +764,11 @@ private fun NumberDialog(
                     Spacer(Modifier.width(8.dp))
                     TextButton(
                         text = "保存",
-                        onClick = { if (text.isEmpty()) onDismiss() else onConfirm(text) },
+                        onClick = {
+                            if (range != null) {
+                                if (number != null && number in range) onConfirm(number.toString())
+                            } else if (text.isEmpty()) onDismiss() else onConfirm(text)
+                        },
                     )
                 }
             }

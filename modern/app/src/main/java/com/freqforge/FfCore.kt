@@ -44,6 +44,49 @@ object Ff {
         "off" to "已关闭",
     )
 
+    data class Wall(val title: String, val range: IntRange, val default: Int, val hint: String)
+    val walls = linkedMapOf(
+        "THERMAL_SOFT_C" to Wall("软限频", 40..120, 80, "CPU 上限 75%，GPU 上限 70%。AI 最迟在 80°C 触发"),
+        "THERMAL_HARD_C" to Wall("硬降档", 41..120, 92, "AI 最迟在 92°C 触发。连续 3 次触发后冷却 10 步"),
+        "THERMAL_BATTERY_C" to Wall("电池温控墙", 30..120, 42, "调高会延迟限频和暂停训练，增加电池过热风险。建议保留 42°C"),
+        "THERMAL_ASSIST_C" to Wall("AI 反馈与探索截止", 35..120, 75, "停止负载反馈和随机探索，最迟在 AI 软限频时触发"),
+        "AI_TRAIN_TEMP_C" to Wall("训练温控墙", 40..120, 80, "仅在训练温控开启时生效，冷却期间仍暂停"),
+    )
+
+    fun supportsThermal(status: Map<String, String>) =
+        status["thermal_supported"] == "1" &&
+            status["thermal_custom"] in listOf("0", "1") &&
+            status["ai_train_thermal"] in listOf("0", "1") &&
+            walls.all { (key, wall) -> status[key.lowercase()]?.toIntOrNull() in wall.range }
+
+    fun wallRange(key: String, status: Map<String, String>): IntRange {
+        val range = walls.getValue(key).range
+        return when (key) {
+            "THERMAL_SOFT_C" -> {
+                val hard = status["thermal_hard_c"]?.toIntOrNull() ?: 92
+                if (hard == range.last) range else range.first until hard
+            }
+            "THERMAL_HARD_C" -> {
+                val soft = status["thermal_soft_c"]?.toIntOrNull() ?: 80
+                (soft + 1).coerceIn(range)..range.last
+            }
+            else -> range
+        }
+    }
+
+    fun thermalSummary(status: Map<String, String>): String {
+        if (status["thermal_custom"] != "1") return "关闭时 AI 使用原有保护，其他模式按预设运行"
+        return when (status["thermal_level"]) {
+            "soft" -> "CPU 或 GPU 已触发软限频"
+            "battery" -> "电池温度已触发软限频"
+            "hard" -> status["thermal_cooldown"]?.toIntOrNull()?.takeIf { it > 0 }
+                ?.let { "已硬降档 · 冷却剩余 $it 步" } ?: "芯片温度已触发硬降档"
+            "unknown" -> "无法读取芯片温度，请检查模块与运行时"
+            "normal" -> "当前未触发限频"
+            else -> "等待调度生效"
+        }
+    }
+
     val CFG_KEYS = listOf(
         "INTERVAL", "BOOT_GRACE", "GAME_GRACE", "SCREEN_OFF_MODE",
         "GAME_MODE", "GPU_CAP", "WALT_CAP", "FIGHT_EXTERNAL",
@@ -145,7 +188,7 @@ object Ff {
 
     fun cfgIndex(key: String): Int = CFG_KEYS.indexOf(key).coerceAtLeast(0)
 
-    fun cfgLabel(key: String): String = CFG_LABELS[cfgIndex(key)]
+    fun cfgLabel(key: String): String = walls[key]?.title ?: CFG_LABELS[cfgIndex(key)]
 
     fun parseModes(out: String): List<Mode> {
         val list = ArrayList<Mode>()
@@ -267,5 +310,5 @@ object Ff {
     }
 
     fun isNumericCfg(key: String): Boolean =
-        key in listOf("INTERVAL", "BOOT_GRACE", "GAME_GRACE", "MAX_CPU_KHZ", "MAX_GPU_MHZ")
+        key in walls || key in listOf("INTERVAL", "BOOT_GRACE", "GAME_GRACE", "MAX_CPU_KHZ", "MAX_GPU_MHZ")
 }

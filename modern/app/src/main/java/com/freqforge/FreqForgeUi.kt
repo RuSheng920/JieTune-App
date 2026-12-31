@@ -213,7 +213,10 @@ internal fun FreqForgePage(dark: Boolean) {
                             } else when (section) {
                                 0 -> {
                                     ModeGroup(state, colors)
-                                    Schedule(state, colors)
+                                    Schedule(state, colors) { key ->
+                                        inputState.setTextAndPlaceCursorAtEnd(state.st.getValue(key.lowercase()))
+                                        cfgInput = key
+                                    }
                                 }
                                 1 -> {
                                     PolicyGroup(state, colors, labels, onPolicyClick = { modeDialog = it }) {
@@ -324,10 +327,16 @@ internal fun FreqForgePage(dark: Boolean) {
     // 设置项：数值输入
     val inputKey = cfgInput ?: "INTERVAL"
     run {
-        val minimum = if (inputKey == "INTERVAL") 1 else 0
+        val wall = Ff.walls[inputKey]
+        val range = when {
+            wall != null -> Ff.wallRange(inputKey, state.st)
+            inputKey == "INTERVAL" -> 1..60
+            else -> 0..Int.MAX_VALUE
+        }
         val hint = when {
+            wall != null -> "${wall.hint}。请输入 ${range.first}–${range.last}°C 的整数，默认 ${wall.default}°C。"
             inputKey.startsWith("MAX_") -> "输入整数，0 表示取消额外上限"
-            minimum == 0 -> "输入非负整数，0 表示不等待"
+            range.first == 0 -> "输入非负整数，0 表示不等待"
             else -> "请输入 1 至 60 秒"
         }
         InputDialog(
@@ -339,7 +348,7 @@ internal fun FreqForgePage(dark: Boolean) {
                 text = "保存",
                 onClick = {
                     val n = inputState.text.toString().trim().toIntOrNull()
-                    if (n != null && n >= minimum && (inputKey != "INTERVAL" || n <= 60)) {
+                    if (n != null && n in range) {
                         state.setCfg(inputKey, n.toString())
                         cfgInput = null
                     } else {

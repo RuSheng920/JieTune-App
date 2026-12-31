@@ -253,13 +253,22 @@ internal fun FreqGroup(state: FfState, colors: CouiPageColors) {
 }
 
 @Composable
-internal fun Schedule(state: FfState, colors: CouiPageColors) {
+internal fun Schedule(state: FfState, colors: CouiPageColors, editWall: (String) -> Unit) {
     val s = state.st
     val ready = state.statusErr == null && s.isNotEmpty() && !state.busy
     @Composable fun toggle(label: String, hint: String, key: String, change: (Boolean) -> Unit) {
         Item(title = { Text(text = label, kind = Kind.ItemTitle) },
             summary = { Text(text = hint, kind = Kind.ItemSummary, color = colors.summary) },
             trailing = { Switch(checked = s[key] == "1", enabled = ready && key in s, onCheckedChange = change) })
+    }
+    val supported = Ff.supportsThermal(s)
+    @Composable fun wallItem(key: String) {
+        val wall = Ff.walls.getValue(key)
+        val value = s[key.lowercase()]
+        Item(title = { Text(text = wall.title, kind = Kind.ItemTitle) },
+            summary = { Text(text = wall.hint, kind = Kind.ItemSummary, color = colors.summary) },
+            trailing = { Text(text = "$value°C  ›", kind = Kind.ItemValue, color = colors.accent) },
+            enabled = ready, onClick = { editWall(key) })
     }
     Group(title = "运行控制", colors = colors) {
         if (s["enabled"] == "1" && s["alive"] == "0") {
@@ -271,6 +280,22 @@ internal fun Schedule(state: FfState, colors: CouiPageColors) {
         toggle("智能调频", "允许 FreqMind 在智能模式下决策", "ai_enabled", state::setAi)
         if (state.statusErr != null) Detail("重试连接", "请确认已经授权 Root", state::refreshAll)
     }
+    if (supported) {
+        Group(title = "全局温控", colors = colors,
+            footer = "开启后适用于所有受管模式，包括游戏和暂停训练时。芯片温度取 CPU、SoC 和 GPU 中的最高值。关闭后保留设置和 AI 原有保护。") {
+            toggle("自定义温控墙", Ff.thermalSummary(s), "thermal_custom") {
+                state.setCfg("THERMAL_CUSTOM", if (it) "1" else "0")
+            }
+            Ff.walls.keys.filter { it.startsWith("THERMAL_") }.forEach { key ->
+                Divider()
+                wallItem(key)
+            }
+        }
+    } else if (ready) {
+        Group(title = "全局温控", colors = colors) {
+            Detail("温控设置不可用", "请更新洁律模块和 FreqMind 运行时")
+        }
+    }
     Group(title = "FreqMind · AI 模型训练", colors = colors,
         footer = "选择智能模式后，模型会根据实际负载在本机学习。暂停训练仍可使用已学到的策略。") {
         toggle("在线训练", state.training(), "ai_train") { state.setCfg("AI_TRAIN", if (it) "1" else "0") }
@@ -279,6 +304,13 @@ internal fun Schedule(state: FfState, colors: CouiPageColors) {
             if (ready && "ai_pause_on_game" !in s) "请更新洁律模块"
             else "白名单游戏在前台时暂停，退出宽限期结束后恢复原设置。",
             "ai_pause_on_game") { state.setCfg("AI_PAUSE_ON_GAME", if (it) "1" else "0") }
+        if (supported) {
+            Divider()
+            toggle("训练温控", "CPU 或 GPU 达到温控墙时暂停训练。关闭后仍保留调频和电池保护。",
+                "ai_train_thermal") { state.setCfg("AI_TRAIN_THERMAL", if (it) "1" else "0") }
+            Divider()
+            wallItem("AI_TRAIN_TEMP_C")
+        }
         if (s["policy_ok"] == "1") {
             Divider()
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -45,7 +45,7 @@ data class ModelInfo(val version: String, val integrity: String, val rows: List<
                 add("基准学习率" to java.math.BigDecimal(runtime.getString("device_lr")).stripTrailingZeros().toPlainString())
                 add("基准探索率" to "${runtime.getDouble("device_eps") * 100}%")
                 add("更新间隔" to "每 ${runtime.getInt("device_learn_every")} 条训练样本")
-                add("温控阈值" to "${safety.getInt("temp_soft")}°C 限制 · ${safety.getInt("temp_hard")}°C 最低档")
+                add("模型默认温控" to "${safety.getInt("temp_soft")}°C 限制 · ${safety.getInt("temp_hard")}°C 最低档")
             }
             ModelInfo(card.optString("model_version").ifBlank { card.getString("module_version") }, check, rows)
         }.getOrNull()
@@ -59,7 +59,11 @@ internal fun ModelPanel(state: FfState, colors: CouiPageColors, training: () -> 
     var expanded by rememberSaveable { mutableStateOf(false) }
     val loaded = s["policy_ok"] == "1"
     val last = loaded && (s["steps"]?.toLongOrNull() ?: 0L) > 0
-    val cooldown = s["cooldown"]?.toIntOrNull() ?: 0
+    val cooldown = when {
+        s["thermal_custom"] == "1" -> s["thermal_cooldown"]
+        s["effective"] == "ai" -> s["cooldown"]
+        else -> null
+    }?.toIntOrNull() ?: 0
     Group(colors = colors) {
         Item(
             icon = { Icon(imageVector = CouiIcons.Filled.AI, contentDescription = null, tint = colors.accent) },
