@@ -13,6 +13,7 @@
     <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-6366f1?style=flat-square" alt="Kotlin Compose">
     <img src="https://img.shields.io/badge/UI-COUI--Kit-0ea5e9?style=flat-square" alt="COUI-Kit">
     <img src="https://img.shields.io/badge/Package-com.freqforge-64748b?style=flat-square" alt="Package">
+    <img src="https://img.shields.io/badge/License-PolyForm%20Strict%201.0.0-orange?style=flat-square" alt="License: PolyForm Strict 1.0.0">
   </p>
 
   <p>
@@ -130,6 +131,18 @@ flowchart LR
 | 洁律调频模块（上游/本体） | [RuSheng920/JieTune](https://github.com/RuSheng920/JieTune) |
 | 模型训练与设备端运行时 | [RuSheng920/FreqMind](https://github.com/RuSheng920/FreqMind) |
 | 模块在线更新清单 | [update.json](https://github.com/RuSheng920/JieTune/releases/latest/download/update.json) |
+
+---
+
+## 📄 许可证
+
+本应用自有源码（`modern/`、`legacy/`）、构建与发布脚本、文档，以及官方 Release 的 APK（`JieTune.apk`、`JieTune-legacy.apk`，含模块内重命名后的 `FreqForge.apk` / `FreqForge-legacy.apk`）采用 **[PolyForm Strict License 1.0.0](LICENSE)**（源码可见 / Source-Available，**非 OSI 定义的开源协议**）。
+
+- **允许**：个人及非商业目的下载、阅读源码、安装并使用官方 APK；非商业原样分享未修改的仓库或官方 APK；将官方原版 APK **作为未修改官方 JieTune 模块包的组成部分**原样随附转发。
+- **禁止（未经作者事先书面许可）**：修改源码、反编译/篡改 APK 后二次打包发布、放进非官方魔改模块包中分发、冒称官方构建发布、任何商业使用。通过 App 界面修改正常设置不属于修改本软件。需要授权请联系 [@RuSheng920](https://github.com/RuSheng920)。
+- **第三方开源组件**：`modern/` 使用的 COUI-Kit 采用 **MPL-2.0**，`legacy/` 使用的 COUI KMP 以及 AndroidX / Jetpack / Kotlin 库采用 **Apache-2.0**。这些组件按各自许可证授权，详见 [NOTICE](NOTICE)，不受本仓库 PolyForm Strict 条款限制。
+
+> 本段中文说明仅供参考，正式条款以 [LICENSE](LICENSE) 中的英文文本为准。
 
 ---
 

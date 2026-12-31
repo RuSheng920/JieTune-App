@@ -1,0 +1,21 @@
+JieTune-App Third-Party Notices
+==============================
+
+JieTune-App's own source code and official APKs are licensed under the PolyForm Strict License 1.0.0 (see LICENSE). Third-party open-source components used by the application remain under their own licenses and are not relicensed by JieTune-App.
+
+1. COUI-Kit (io.github.itoseo:coui, io.github.itoseo:coui-icons:17.0.2)
+   - Project: https://github.com/ItosEO/COUI-Kit
+   - License: Mozilla Public License 2.0 (MPL-2.0)
+   - Unmodified upstream library binaries are consumed as separate Maven dependencies and linked into the app as a Larger Work under MPL-2.0 Section 3.3. No source files of COUI-Kit are modified in this repository.
+   - License text: https://mozilla.org/MPL/2.0/
+   - Copyright and third-party notices of COUI-Kit apply to its respective files, including notices listed in COUI-Kit NOTICE and TRADEMARKS.md. Name and logo policy: https://github.com/ItosEO/COUI-Kit/blob/main/TRADEMARKS.md
+
+2. COUI KMP (io.github.suqi8.coui.kmp:*:2.3.0)
+   - Project: https://github.com/suqi8/coui
+   - License: Apache License 2.0 (Apache-2.0)
+   - License text: https://www.apache.org/licenses/LICENSE-2.0
+
+3. AndroidX, Jetpack Compose, Material, Kotlin, kotlinx.coroutines
+   - License: Apache License 2.0 (Apache-2.0)
+   - Copyright The Android Open Source Project / JetBrains
+   - License text: https://www.apache.org/licenses/LICENSE-2.0

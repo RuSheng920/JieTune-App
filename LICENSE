@@ -1,0 +1,80 @@
+Copyright (c) 2026 凡世如笙 (RuSheng920)
+
+All rights reserved except as expressly licensed below.
+
+The software is licensed under the PolyForm Strict License 1.0.0 (a source-available, non-open-source license). The "licensor" is 凡世如笙 (RuSheng920), reachable at https://github.com/RuSheng920.
+
+Scope of "the software": all original source code in modern/ and legacy/, build and release scripts (including build.ps1 and publish.py), build configuration files, resources authored by the licensor, documentation, and the official APK binary release artifacts (JieTune.apk and JieTune-legacy.apk, renamed to app/FreqForge.apk and app/FreqForge-legacy.apk when bundled in JieTune) in this repository or its Releases. Third-party libraries and dependencies (including COUI-Kit under MPL-2.0, COUI KMP under Apache-2.0, and AndroidX / Jetpack / Kotlin libraries under Apache-2.0) are not part of the software and remain governed by their own licenses; see NOTICE.
+
+The following supplemental terms apply in addition to, and prevail in the event of any conflict with, the PolyForm Strict License 1.0.0 text below. Where a term below grants additional permission, it is granted directly by the licensor as a limited, non-exclusive, non-transferable permission subject to its conditions:
+
+1. Unmodified redistribution as part of an official unmodified JieTune module. Notwithstanding the prohibition on distributing the software in the PolyForm Strict License 1.0.0, you may reproduce and distribute unmodified, verbatim copies of the official JieTune.apk and JieTune-legacy.apk (including under their module-bundled names app/FreqForge.apk and app/FreqForge-legacy.apk) solely when included inside an official, unmodified JieTune module package built by the licensor (such as JieTune_v*.zip or JieTune_v*-log.zip). You may also share verbatim copies of this repository or its official unmodified Release APK files unmodified and non-commercially, with this license and all copyright notices intact. Redistributing modified APKs, repackaged APKs, or APKs bundled inside any modified or unofficial module package, or representing any build you made as an official release, requires the licensor's prior written permission.
+
+2. Scope of permitted use and no modification. You may download, view, study, and run unmodified copies of the software (including installing the official APKs on your own Android devices) for noncommercial permitted purposes as defined in PolyForm Strict 1.0.0. You may not modify, adapt, or create derivative or new works based on the software without the licensor's prior written permission (including patching, decompiling and altering the APK to redistribute a modified build, or modifying and redistributing source code). Changing documented application settings through the app's own user interface does not by itself constitute a modification of the software.
+
+3. Contributions. If you submit code, documentation, or other material to this repository (for example, via a pull request), you represent that you have the right to do so and you grant the licensor a perpetual, worldwide, royalty-free, irrevocable license to use, reproduce, modify, and sublicense that material as part of the software under any license terms of the licensor's choice, including commercial licenses. You do not obtain any right to modify or distribute the software itself beyond the license granted to you.
+
+4. Separate permissions. Any commercial use, modification, derivative work, or redistribution outside the permissions expressly granted above requires separate prior written permission from the licensor (request via https://github.com/RuSheng920).
+
+5. Authoritative text. The English terms in this file are authoritative. Any Chinese-language summary in README or other documents is for reference only.
+
+---
+# PolyForm Strict License 1.0.0
+
+<https://polyformproject.org/licenses/strict/1.0.0>
+
+## Acceptance
+
+In order to get any license under these terms, you must agree to them as both strict obligations and conditions to all your licenses.
+
+## Copyright License
+
+The licensor grants you a copyright license for the software to do everything you might do with the software that would otherwise infringe the licensor's copyright in it for any permitted purpose, other than distributing the software or making changes or new works based on the software.
+
+## Patent License
+
+The licensor grants you a patent license for the software that covers patent claims the licensor can license, or becomes able to license, that you would infringe by using the software.
+
+## Noncommercial Purposes
+
+Any noncommercial purpose is a permitted purpose.
+
+## Personal Uses
+
+Personal use for research, experiment, and testing for the benefit of public knowledge, personal study, private entertainment, hobby projects, amateur pursuits, or religious observance, without any anticipated commercial application, is use for a permitted purpose.
+
+## Noncommercial Organizations
+
+Use by any charitable organization, educational institution, public research organization, public safety or health organization, environmental protection organization, or government institution is use for a permitted purpose regardless of the source of funding or obligations resulting from the funding.
+
+## Fair Use
+
+You may have "fair use" rights for the software under the law. These terms do not limit them.
+
+## No Other Rights
+
+These terms do not allow you to sublicense or transfer any of your licenses to anyone else, or prevent the licensor from granting licenses to anyone else.  These terms do not imply any other licenses.
+
+## Patent Defense
+
+If you make any written claim that the software infringes or contributes to infringement of any patent, your patent license for the software granted under these terms ends immediately. If your company makes such a claim, your patent license ends immediately for work on behalf of your company.
+
+## Violations
+
+The first time you are notified in writing that you have violated any of these terms, or done anything with the software not covered by your licenses, your licenses can nonetheless continue if you come into full compliance with these terms, and take practical steps to correct past violations, within 32 days of receiving notice.  Otherwise, all your licenses end immediately.
+
+## No Liability
+
+***As far as the law allows, the software comes as is, without any warranty or condition, and the licensor will not be liable to you for any damages arising out of these terms or the use or nature of the software, under any kind of legal claim.***
+
+## Definitions
+
+The **licensor** is the individual or entity offering these terms, and the **software** is the software the licensor makes available under these terms.
+
+**You** refers to the individual or entity agreeing to these terms.
+
+**Your company** is any legal entity, sole proprietorship, or other kind of organization that you work for, plus all organizations that have control over, are under the control of, or are under common control with that organization.  **Control** means ownership of substantially all the assets of an entity, or the power to direct its management and policies by vote, contract, or otherwise.  Control can be direct or indirect.
+
+**Your licenses** are all the licenses granted to you for the software under these terms.
+
+**Use** means anything you do with the software requiring one of your licenses.
