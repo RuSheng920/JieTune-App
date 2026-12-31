@@ -297,6 +297,10 @@ private fun StatusSection(state: FfState) {
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
+            Ff.batteryTemperature(state.st)?.let {
+                Spacer(Modifier.height(8.dp))
+                InfoCell("电池温度", it, Modifier.fillMaxWidth())
+            }
         }
         val s = state.st
         if (err == null && s["policy_ok"] == "1") {
@@ -398,6 +402,8 @@ private fun ModesSection(state: FfState) {
 private fun FreqSection(state: FfState) {
     val c = COUITheme.colorScheme
     val ts = COUITheme.textStyles
+    val managed = state.st["alive"] == "1" && state.st["enabled"] == "1" &&
+        state.st["effective"] !in listOf("off", "boot", "hold", null)
     Column {
         SectionTitle("实时频率 · 当前 / 目标 / 封顶占比")
         Card(
@@ -412,13 +418,19 @@ private fun FreqSection(state: FfState) {
                     FreqRow(
                         name = "${r.pol} ${Ff.roleLabel(r.role)}",
                         cur = "${r.cur / 1000}",
-                        tgt = "${r.tgt / 1000}",
-                        pctText = "${r.pct}%",
-                        pct = r.pct,
+                        tgt = if (managed && r.tgt > 0) "${r.tgt / 1000}" else "—",
+                        pctText = if (managed) "${r.pct}%" else "—",
+                        pct = if (managed) r.pct else -1,
+                        limit = (r.cmax / 1000).takeIf { it > 0 },
                     )
                 }
                 state.gpu?.let { g ->
-                    FreqRow(name = "GPU", cur = "${g.cur}", tgt = "${g.tgt}", pctText = "${g.pct}%", pct = g.pct)
+                    val active = managed && state.cfgRaw("GPU_CAP") == "1"
+                    FreqRow(name = "GPU", cur = "${g.cur}",
+                        tgt = if (active && g.tgt > 0) "${g.tgt}" else "—",
+                        pctText = if (active) "${g.pct}%" else "—",
+                        pct = if (active) g.pct else -1,
+                        limit = state.st["gpu_max_mhz"]?.toLongOrNull()?.takeIf { it >= 0 })
                 }
             }
         }
@@ -433,6 +445,7 @@ private fun FreqRow(
     pctText: String,
     header: Boolean = false,
     pct: Int = -1,
+    limit: Long? = null,
 ) {
     val c = COUITheme.colorScheme
     val ts = COUITheme.textStyles
@@ -457,6 +470,10 @@ private fun FreqRow(
                 modifier = Modifier.weight(0.8f),
                 textAlign = TextAlign.End,
             )
+        }
+        if (limit != null) {
+            Text(text = if (limit == 0L) "节点未设限" else "当前上限 $limit MHz",
+                style = ts.caption, color = c.labelSecondary)
         }
         if (pct >= 0) {
             Spacer(Modifier.height(6.dp))

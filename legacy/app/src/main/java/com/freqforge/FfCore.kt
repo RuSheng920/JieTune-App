@@ -49,6 +49,18 @@ object Ff {
         "AI_TRAIN_TEMP_C" to Wall("训练温控墙", 40..120, 80, "仅在训练温控开启时生效，冷却期间仍暂停"),
     )
 
+    fun batteryTemperature(status: Map<String, String>): String? {
+        val source = when (status["battery_temp_source"]) {
+            "aatempspoof" -> "AaTempSpoof"
+            "system" -> "系统"
+            "unavailable" -> return "未上报"
+            else -> return null
+        }
+        val tenths = status["battery_temp_decic"]?.toIntOrNull() ?: return "未上报"
+        if (tenths !in -400..2000 || tenths == -1) return "未上报"
+        return "${tenths / 10.0}°C · $source"
+    }
+
     fun supportsThermal(status: Map<String, String>) =
         status["thermal_supported"] == "1" &&
             status["thermal_custom"] in listOf("0", "1") &&
@@ -90,7 +102,7 @@ object Ff {
     )
     val CFG_LABELS = listOf(
         "轮询间隔（秒）", "开机宽限（秒）", "游戏退出宽限（秒）", "息屏策略",
-        "游戏模式", "GPU 封顶", "WALT 封顶", "外部改写时压回",
+        "游戏模式", "GPU 封顶", "WALT 封顶", "外部抬高上限时压回",
         "在线训练", "游戏时自动暂停训练",
     )
 

@@ -22,6 +22,7 @@ data class ModelInfo(val version: String, val integrity: String, val rows: List<
             val card = JSONObject(raw.substring(raw.indexOf('{')))
             val expected = card.getJSONObject("policy_txt").getString("sha256")
             val arch = card.getJSONObject("architecture")
+            val binary = card.optJSONObject("binary_model")
             val training = card.getJSONObject("training")
             val params = training.optJSONObject("parameters")
             val runtime = card.getJSONObject("runtime")
@@ -34,7 +35,17 @@ data class ModelInfo(val version: String, val integrity: String, val rows: List<
             }
             val rows = buildList {
                 add("基础策略" to check)
-                add("网络结构" to "${arch.getInt("params")} 参数 · ${arch.getInt("feature_dim")} 特征")
+                val layers = arch.optJSONArray("hidden_layers")?.let { array ->
+                    (0 until array.length()).joinToString(" → ") { array.getInt(it).toString() }
+                }
+                add("网络结构" to buildString {
+                    if (!layers.isNullOrBlank()) append("${arch.getInt("feature_dim")} → $layers → 输出 · ")
+                    append("${arch.getInt("params")} 参数")
+                })
+                binary?.let {
+                    val bytes = it.optLong("bytes", 0L)
+                    if (bytes > 0) add("模型文件" to "FP32 二进制 · %.1f MB".format(bytes / 1048576.0))
+                }
                 add("动作组合" to "${arch.getInt("n_actions")} 种")
                 add("CPU 档位" to levels("cpu_levels"))
                 add("GPU 档位" to levels("gpu_levels"))

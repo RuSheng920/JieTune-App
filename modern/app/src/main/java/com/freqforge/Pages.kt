@@ -162,6 +162,7 @@ internal fun Snapshot(state: FfState, colors: CouiPageColors) {
             DataRow("内核", System.getProperty("os.version") ?: "—", colors)
             Divider()
             DataRow("调速器", Ff.nonEmpty(s["governor"], "—"), colors)
+            Ff.batteryTemperature(s)?.let { DataRow("电池温度", it, colors) }
             DataRow("前台应用", Ff.nonEmpty(s["fg"], "—"), colors)
             DataRow("电量 / 屏幕", (s["battery"]?.takeIf { it.isNotBlank() }?.plus("%") ?: "—") +
                 "  ·  " + when (s["screen"]) { "on","1" -> "亮屏"; "off","0" -> "息屏"; else -> "—" }, colors)
@@ -227,15 +228,24 @@ internal fun FreqGroup(state: FfState, colors: CouiPageColors) {
     if (state.st.isEmpty()) return
     Group(title = "实时频率", colors = colors) {
         Trend(state, colors)
-        @Composable fun frequency(name: String, cur: Long, target: Long?, max: Long) {
+        @Composable fun frequency(name: String, cur: Long, target: Long?, limit: Long?, max: Long) {
             Column(Modifier.padding(16.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(Modifier.weight(1f), text = name, kind = Kind.ItemTitle)
                     Text(text = if (cur > 0) "$cur MHz" else "未上报", kind = Kind.ItemTitle, color = colors.accent)
                 }
                 Meter(cur.toFloat() / max.coerceAtLeast(1), colors)
-                val cap = if (target != null && target > 0) "目标 $target MHz" else "未接管"
-                Text(text = "$cap    ·    硬件上限 $max MHz", kind = Kind.ItemSummary, color = colors.summary)
+                val cap = when {
+                    target == null -> "未接管"
+                    target <= 0 -> "无可用目标频点"
+                    else -> "目标 $target MHz"
+                }
+                val readback = when (limit) {
+                    null -> ""
+                    0L -> " · 节点未设限"
+                    else -> " · 当前上限 $limit MHz"
+                }
+                Text(text = "$cap$readback · 硬件上限 $max MHz", kind = Kind.ItemSummary, color = colors.summary)
             }
         }
         val managed = state.st["alive"] == "1" && state.st["enabled"] == "1" &&
@@ -243,10 +253,12 @@ internal fun FreqGroup(state: FfState, colors: CouiPageColors) {
         state.cpus.forEach { row ->
             val name = Ff.roleLabel(row.role)
             val suffix = if (state.cpus.count { it.role == row.role } > 1) " · ${row.pol}" else ""
-            frequency(name + suffix, row.cur/1000, (row.tgt/1000).takeIf { managed }, row.hw/1000)
+            frequency(name + suffix, row.cur / 1000, (row.tgt / 1000).takeIf { managed },
+                (row.cmax / 1000).takeIf { it > 0 }, row.hw / 1000)
         }
         state.gpu?.takeIf { it.hw > 0 }?.let { row ->
-            frequency("GPU", row.cur, row.tgt.takeIf { managed && state.cfgRaw("GPU_CAP") == "1" }, row.hw)
+            frequency("GPU", row.cur, row.tgt.takeIf { managed && state.cfgRaw("GPU_CAP") == "1" },
+                state.st["gpu_max_mhz"]?.toLongOrNull()?.takeIf { it >= 0 }, row.hw)
         }
         if (state.cpus.isEmpty() && (state.gpu?.hw ?: 0) == 0L) Detail("暂无频率数据", "等待设备上报频率")
     }
@@ -375,6 +387,6 @@ internal fun settingHint(key: String) = when (key) {
     "SCREEN_OFF_MODE" -> "屏幕关闭后使用"
     "GPU_CAP" -> "允许调度器限制 GPU 频率"
     "WALT_CAP" -> "同步限制支持 WALT 的大核频率"
-    "FIGHT_EXTERNAL" -> "其他服务修改上限后重新应用"
+    "FIGHT_EXTERNAL" -> "仅压回高于目标的上限，保留系统设置的更低上限"
     else -> "设为 0 可取消额外限制"
 }
